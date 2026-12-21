@@ -9,7 +9,15 @@ import { GhostTextEditor } from "../src/editor.ts";
 import { SuggestionGenerator } from "../src/generator.ts";
 import piPromptGhost from "../src/index.ts";
 
-const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+const delay = (ms = 20) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function waitFor(predicate: () => boolean, timeoutMs = 1_000): Promise<void> {
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline) {
+		if (predicate()) return;
+		await delay(5);
+	}
+}
 const model = { provider: "openai", id: "gpt-5-mini" } as unknown as Model<Api>;
 
 let root: string;
@@ -39,7 +47,7 @@ function writeProjectModel(value: string): void {
 
 type Handler = (event: unknown, ctx: ExtensionContext) => unknown;
 
-function setup(options: { mode?: ExtensionContext["mode"]; complete?: () => Promise<unknown> } = {}) {
+function setup(options: { mode?: ExtensionContext["mode"]; response?: () => Promise<unknown> } = {}) {
 	const handlers = new Map<string, Handler[]>();
 	const commands = new Map<string, { handler: (args: string, ctx: ExtensionContext) => Promise<void> }>();
 	const pi = {
@@ -82,12 +90,14 @@ function setup(options: { mode?: ExtensionContext["mode"]; complete?: () => Prom
 			find: (provider: string, modelId: string) =>
 				provider === "openai" && modelId === "gpt-5-mini" ? model : undefined,
 			getAvailable: () => [model],
-			complete:
-				options.complete ??
-				(async () => ({
-					stopReason: "stop",
-					content: [{ type: "text", text: "Commit and push" }],
-				})),
+			streamSimple: () => ({
+				result:
+					options.response ??
+					(async () => ({
+						stopReason: "stop",
+						content: [{ type: "text", text: "Commit and push" }],
+					})),
+			}),
 		},
 		ui: {
 			setStatus: (_key: string, text: string | undefined) => statuses.push(text),
@@ -141,7 +151,7 @@ test("agent_settled generates a ghost suggestion and Tab accepts it", async () =
 	const editor = fake.installEditor();
 
 	await fake.fire("agent_settled");
-	await flush();
+	await waitFor(() => editor.hasSuggestion());
 
 	assert.equal(editor.hasSuggestion(), true);
 	assert.ok(editor.render(40).join("\n").includes("Commit and push"));
@@ -168,7 +178,7 @@ test("no suggestion is generated when the editor already has text", async () => 
 	editor.setText("my draft");
 
 	await fake.fire("agent_settled");
-	await flush();
+	await delay(30);
 	assert.equal(calls, 0);
 	assert.equal(editor.hasSuggestion(), false);
 });
@@ -187,7 +197,7 @@ test("non-TUI modes do not install the editor or call the model", async () => {
 
 	await fake.fire("session_start");
 	await fake.fire("agent_settled");
-	await flush();
+	await delay(30);
 
 	assert.equal(calls, 0);
 	assert.equal(fake.handlers.has("agent_settled"), true);
@@ -200,7 +210,7 @@ test("agent_start clears a shown suggestion", async () => {
 	await fake.fire("session_start");
 	const editor = fake.installEditor();
 	await fake.fire("agent_settled");
-	await flush();
+	await waitFor(() => editor.hasSuggestion());
 	assert.equal(editor.hasSuggestion(), true);
 
 	await fake.fire("agent_start");
@@ -214,7 +224,7 @@ test("/ghost-model saves the choice and invalidates the current suggestion", asy
 	await fake.fire("session_start");
 	const editor = fake.installEditor();
 	await fake.fire("agent_settled");
-	await flush();
+	await waitFor(() => editor.hasSuggestion());
 	assert.equal(editor.hasSuggestion(), true);
 
 	const command = fake.commands.get("ghost-model");
