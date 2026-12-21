@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# pi project-local config
+.pi/
+
+# npm pack artifacts
+*.tgz
+
+# Logs
+*.log
+
+# Local agent instructions
+AGENTS.md
+CLAUDE.md
+
+# macOS
+.DS_Store
