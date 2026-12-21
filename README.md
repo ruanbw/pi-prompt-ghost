@@ -25,4 +25,3 @@ pi install npm:pi-prompt-ghost
 ## 参考
 
 - Pi 扩展文档：`@earendil-works/pi-coding-agent/docs/extensions.md`
-- 同类实现：`mrclrchtr/supi-prompt-suggestions`、`jcv/pi-ghost-text`
