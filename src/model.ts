@@ -1,0 +1,41 @@
+import type { Api, Model } from "@earendil-works/pi-ai";
+
+export interface ModelRef {
+	provider: string;
+	modelId: string;
+}
+
+export interface ModelLookup {
+	modelRegistry: {
+		find(provider: string, modelId: string): Model<Api> | undefined;
+	};
+	model: Model<Api> | undefined;
+}
+
+/** Parse `provider/model-id`; returns null for `disabled` or malformed values. */
+export function parseModelRef(value: string): ModelRef | null {
+	const trimmed = value.trim();
+	if (!trimmed || trimmed === "disabled") return null;
+	const slash = trimmed.indexOf("/");
+	if (slash <= 0 || slash === trimmed.length - 1) return null;
+	return {
+		provider: trimmed.slice(0, slash),
+		modelId: trimmed.slice(slash + 1),
+	};
+}
+
+/**
+ * Resolve the configured suggestion model. A missing or malformed reference
+ * falls back to the active session model so suggestions still work.
+ */
+export function resolveSuggestionModel(
+	ctx: ModelLookup,
+	modelRef: string,
+): Model<Api> | undefined {
+	const ref = parseModelRef(modelRef);
+	if (ref) {
+		const found = ctx.modelRegistry.find(ref.provider, ref.modelId);
+		if (found) return found;
+	}
+	return ctx.model;
+}
