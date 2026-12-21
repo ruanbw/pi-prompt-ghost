@@ -1,5 +1,19 @@
 # pi-prompt-ghost 变更日志
 
+## v0.1.1：修复推理模型下建议始终不显示
+
+> 起因：选中的建议模型（如 `magpie/auto/hy4flash-free`）是推理模型，只能以较高 thinking 档运行，而旧版固定 `maxTokens: 128` 会被 thinking 全部吃掉，响应以 `stopReason: "length"` 结束且没有任何文本，扩展因此静默丢弃建议。
+
+### 修复
+
+- **推理模型不再因输出预算不足而静默失败**：建议请求改走 Pi 的 `streamSimple`（provider-neutral），初始输出预算提高到 2,048 token；若响应仍以 `length` 结束，则以 8,192 token 重试一次（均不超过模型自身的 `maxTokens`）；重试后仍被截断则上报一次失败警告而不是静默忽略。
+- 真实 TUI 端到端验证：`magpie/auto/hy4flash-free` 在提问式回复后能正常渲染 ghost text（例如 `Yes, commit them now.`），`Tab` 可采纳。
+
+### 文档与测试
+
+- README 中英同步更新输出预算与模型调用方式说明。
+- 客户端测试新增：推理模型 `length` 后重试、模型上限截断、重试后仍超限报错，测试数 56 → **59**。
+
 ## v0.1.0：首个版本
 
 > 在交互式 TUI 中，每轮 agent 结束后预测用户的下一句输入，并以 ghost text 显示在空输入框中。

@@ -1,6 +1,6 @@
 {
   "name": "pi-prompt-ghost",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ghost-text next-prompt suggestions for the pi coding agent",
   "license": "MIT",
   "author": "ruanbw",
