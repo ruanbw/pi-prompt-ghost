@@ -271,7 +271,7 @@ gh repo edit ruanbw/pi-prompt-ghost --homepage "https://www.npmjs.com/package/pi
 
 ```bash
 pi update --extensions
-python3 -c "import json;d=json.load(open('/Users/ruanbw/.pi/agent/npm/node_modules/pi-prompt-ghost/package.json'));print(d['name'], d['version'])"
+python3 -c "import json, os;d=json.load(open(os.path.expanduser('~/.pi/agent/npm/node_modules/pi-prompt-ghost/package.json')));print(d['name'], d['version'])"
 ```
 
 - 确认安装版本为 `X.Y.Z`。
@@ -302,13 +302,7 @@ Dependabot 每周一 03:00（Asia/Shanghai）检查 npm 开发依赖，PR 提交
 处理方式：
 
 1. 查看 PR 与 CI 结果：`gh pr list --state open`、`gh pr checks <number>`。
-2. CI 通过且为兼容升级：直接 squash 合并：
-
-   ```bash
-   gh pr merge <number> --squash --delete-branch
-   ```
-
-3. 多个 PR 修改同一 `package-lock.json` 导致冲突时：在 `master` 本地合并升级并提交，再关闭对应 PR（关闭前确认 CI 通过）：
+2. CI 通过且为兼容升级：推荐在 `master` 本地完成升级并提交，再关闭对应 PR（提交作者与共作者只能是本人，不能保留 `dependabot[bot]` 的作者、`Co-Authored-By` 或 `Signed-off-by`）：
 
    ```bash
    npm install --save-dev <pkg>@<range>
@@ -318,6 +312,10 @@ Dependabot 每周一 03:00（Asia/Shanghai）检查 npm 开发依赖，PR 提交
    git push origin master
    gh pr close <number> --comment "Superseded by direct bump on master." --delete-branch
    ```
+
+   若已通过 GitHub squash 合并，需检查合并提交作者；若是 `dependabot[bot]` 或含 bot trailer，应改写该提交为本人身份（必要时 `git push --force-with-lease`）。
+
+3. 多个 PR 修改同一 `package-lock.json` 导致冲突时，同样按第 2 步在 `master` 本地合并升级并关闭对应 PR。
 
 4. 主版本升级（如 TypeScript、@types/node 的 major）先确认 CI 通过；若类型检查或测试失败，不要合并，按需在 PR 中留言 `@dependabot ignore this major version` 或关闭 PR。
 
