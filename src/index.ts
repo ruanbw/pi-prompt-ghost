@@ -43,11 +43,15 @@ function modelOptions(ctx: ExtensionContext): string[] {
 	return [...new Set(source)];
 }
 
-export default function piPromptGhost(pi: ExtensionAPI): void {
+export interface ExtensionDeps {
+	generator?: SuggestionGenerator;
+}
+
+export default function piPromptGhost(pi: ExtensionAPI, deps: ExtensionDeps = {}): void {
 	const state: RuntimeState = {
 		lifecycleId: 0,
 		pending: false,
-		generator: new SuggestionGenerator(),
+		generator: deps.generator ?? new SuggestionGenerator(),
 	};
 
 	const clearStatus = (ctx: ExtensionContext) => ctx.ui.setStatus(STATUS_KEY, undefined);
