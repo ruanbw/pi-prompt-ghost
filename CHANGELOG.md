@@ -1,5 +1,23 @@
 # pi-prompt-ghost 变更日志
 
+## v0.2.0：默认使用主会话模型，生成时不再提示
+
+> 起因：每轮结束后左下角弹出 `ghost: suggesting next prompt…` 状态信息干扰界面；同时默认关闭导致必须手动选模型才能使用。
+
+### 新增
+
+- **默认使用主会话模型**：配置 `model` 新增 `session` 取值并设为默认值，建议模型直接使用当前会话模型；`/ghost-model` 选项新增 `session`，并在提示语中区分 `session`、`disabled` 与其他模型。
+- 配置的 `provider/model-id` 找不到时仍回退到当前会话模型。
+
+### 修复
+
+- **生成时不再占用左下角状态栏**：移除 `ctx.ui.setStatus` 的生成中提示与清理调用，建议在后台静默生成，完成后照常在输入框显示 ghost 建议；失败警告仍每次会话只提示一次。
+
+### 文档与测试
+
+- 中英 README 同步更新默认配置与 `/ghost-model` 选项说明。
+- 新增默认会话模型生成、`/ghost-model` 保存 `session` 的测试，测试数 59 → **61**。
+
 ## v0.1.1：修复推理模型下建议始终不显示
 
 > 起因：选中的建议模型（如 `magpie/auto/hy4flash-free`）是推理模型，只能以较高 thinking 档运行，而旧版固定 `maxTokens: 128` 会被 thinking 全部吃掉，响应以 `stopReason: "length"` 结束且没有任何文本，扩展因此静默丢弃建议。
