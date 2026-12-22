@@ -13,9 +13,6 @@ import { SuggestionGenerator, type GeneratorStatus } from "./generator.ts";
 import type { SuggestionFailureKind } from "./client.ts";
 import { collectUserPrompts, extractLastAssistantText } from "./session.ts";
 
-const STATUS_KEY = "pi-prompt-ghost";
-const STATUS_GENERATING = "ghost: suggesting next prompt…";
-
 interface RuntimeState {
 	lifecycleId: number;
 	pending: boolean;
@@ -54,32 +51,26 @@ export default function piPromptGhost(pi: ExtensionAPI, deps: ExtensionDeps = {}
 		generator: deps.generator ?? new SuggestionGenerator(),
 	};
 
-	const clearStatus = (ctx: ExtensionContext) => ctx.ui.setStatus(STATUS_KEY, undefined);
-
 	const invalidate = (ctx: ExtensionContext) => {
 		state.pending = false;
 		state.generator.dismiss();
 		state.editor?.clearGhost();
-		clearStatus(ctx);
 	};
 
 	const callbacks: GhostEditorCallbacks = {
 		onAccept: () => {
 			state.pending = false;
 			state.generator.dismiss();
-			if (state.ctx) clearStatus(state.ctx);
 		},
 		onDismiss: () => {
 			state.pending = false;
 			state.generator.dismiss();
 			state.editor?.clearGhost();
-			if (state.ctx) clearStatus(state.ctx);
 		},
 		onInput: () => {
 			if (!state.pending) return;
 			state.pending = false;
 			state.generator.dismiss();
-			if (state.ctx) clearStatus(state.ctx);
 		},
 	};
 
@@ -93,25 +84,21 @@ export default function piPromptGhost(pi: ExtensionAPI, deps: ExtensionDeps = {}
 		switch (status.state) {
 			case "generating":
 				state.pending = true;
-				ctx.ui.setStatus(STATUS_KEY, STATUS_GENERATING);
 				break;
 			case "ready":
 				state.pending = false;
-				clearStatus(ctx);
 				if (ctx.ui.getEditorText() === "" && state.editor) {
 					state.editor.setSuggestion(status.suggestion);
 				}
 				break;
 			case "failed":
 				state.pending = false;
-				clearStatus(ctx);
 				if (status.shouldNotify) {
 					ctx.ui.notify(formatFailureWarning(status.kind, modelRef), "warning");
 				}
 				break;
 			case "idle":
 				state.pending = false;
-				clearStatus(ctx);
 				break;
 		}
 	};
@@ -147,7 +134,6 @@ export default function piPromptGhost(pi: ExtensionAPI, deps: ExtensionDeps = {}
 
 	pi.on("agent_settled", (_event, ctx) => {
 		if (ctx.mode !== "tui" || !state.editor) return;
-		clearStatus(ctx);
 
 		const config = loadConfig(ctx.cwd, ctx.isProjectTrusted());
 		if (config.model === "disabled") return;
@@ -173,7 +159,6 @@ export default function piPromptGhost(pi: ExtensionAPI, deps: ExtensionDeps = {}
 		state.editor?.clearGhost();
 		state.editor = undefined;
 		state.ctx = undefined;
-		if (ctx.mode === "tui") clearStatus(ctx);
 	});
 
 	pi.registerCommand("ghost-model", {

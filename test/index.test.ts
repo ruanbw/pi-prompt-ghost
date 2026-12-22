@@ -155,7 +155,7 @@ test("agent_settled generates a ghost suggestion and Tab accepts it", async () =
 
 	assert.equal(editor.hasSuggestion(), true);
 	assert.ok(editor.render(40).join("\n").includes("Commit and push"));
-	assert.deepEqual(fake.statuses, [undefined, "ghost: suggesting next prompt…", undefined]);
+	assert.deepEqual(fake.statuses, []);
 
 	editor.handleInput("\t");
 	assert.equal(editor.getText(), "Commit and push");
