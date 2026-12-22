@@ -14,8 +14,9 @@ test("parseModelRef splits provider and model id", () => {
 	});
 });
 
-test("parseModelRef rejects disabled and malformed values", () => {
+test("parseModelRef rejects session, disabled and malformed values", () => {
 	assert.equal(parseModelRef("disabled"), null);
+	assert.equal(parseModelRef("session"), null);
 	assert.equal(parseModelRef(""), null);
 	assert.equal(parseModelRef("   "), null);
 	assert.equal(parseModelRef("gpt-5-mini"), null);
@@ -40,6 +41,7 @@ test("resolveSuggestionModel falls back to the active model", () => {
 		modelRegistry: { find: () => undefined },
 	};
 	assert.equal(resolveSuggestionModel(ctx, "openai/missing"), fallback);
+	assert.equal(resolveSuggestionModel(ctx, "session"), fallback);
 	assert.equal(resolveSuggestionModel(ctx, "disabled"), fallback);
 	assert.equal(resolveSuggestionModel(ctx, "malformed"), fallback);
 });

@@ -50,14 +50,14 @@ test("trusted project config overrides global config", () => {
 test("untrusted project config is ignored", () => {
 	writeConfig(projectPath, { model: "anthropic/claude-haiku-4-5" });
 	const config = loadConfig(root, false, { global: globalPath, project: projectPath });
-	assert.equal(config.model, "disabled");
+	assert.equal(config.model, "session");
 });
 
 test("invalid JSON and invalid model values fall back to lower layers", () => {
 	writeConfig(globalPath, "{not json");
 	writeConfig(projectPath, { model: "   " });
 	const config = loadConfig(root, true, { global: globalPath, project: projectPath });
-	assert.equal(config.model, "disabled");
+	assert.equal(config.model, "session");
 });
 
 test("saveGlobalModel creates the file and preserves other keys", () => {
@@ -73,7 +73,7 @@ test("saveGlobalModel creates the file and preserves other keys", () => {
 
 		saveGlobalModel("");
 		const cleared = JSON.parse(readFileSync(globalConfigPath(), "utf8"));
-		assert.equal(cleared.model, "disabled");
+		assert.equal(cleared.model, "session");
 	} finally {
 		if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
 		else process.env.PI_CODING_AGENT_DIR = previous;

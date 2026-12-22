@@ -3,12 +3,12 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 export interface PromptGhostConfig {
-	/** `disabled` turns suggestions off; otherwise `provider/model-id`. */
+	/** `session` uses the active session model, `disabled` turns suggestions off, otherwise `provider/model-id`. */
 	model: string;
 }
 
 export const DEFAULT_CONFIG: PromptGhostConfig = {
-	model: "disabled",
+	model: "session",
 };
 
 export const CONFIG_FILE_NAME = "pi-prompt-ghost.json";

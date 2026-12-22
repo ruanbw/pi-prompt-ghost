@@ -165,8 +165,8 @@ export default function piPromptGhost(pi: ExtensionAPI, deps: ExtensionDeps = {}
 		description: "Choose the model used for ghost-text next-prompt suggestions",
 		handler: async (_args, ctx) => {
 			const current = loadConfig(ctx.cwd, ctx.isProjectTrusted()).model;
-			const options = ["disabled", ...modelOptions(ctx)];
-			if (current !== "disabled" && !options.includes(current)) options.push(current);
+			const options = ["session", "disabled", ...modelOptions(ctx)];
+			if (!options.includes(current)) options.push(current);
 			const choice = await ctx.ui.select(`Suggestion model (current: ${current})`, options);
 			if (!choice) return;
 			saveGlobalModel(choice);
@@ -174,7 +174,9 @@ export default function piPromptGhost(pi: ExtensionAPI, deps: ExtensionDeps = {}
 			ctx.ui.notify(
 				choice === "disabled"
 					? "Prompt suggestions disabled."
-					: `Suggestion model set to ${choice}.`,
+					: choice === "session"
+						? "Suggestion model set to the active session model."
+						: `Suggestion model set to ${choice}.`,
 				"info",
 			);
 		},

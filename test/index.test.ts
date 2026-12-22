@@ -162,6 +162,20 @@ test("agent_settled generates a ghost suggestion and Tab accepts it", async () =
 	assert.equal(editor.hasSuggestion(), true);
 });
 
+test("default config uses the active session model", async () => {
+	const fake = setup();
+	piPromptGhost(fake.pi);
+
+	await fake.fire("session_start");
+	const editor = fake.installEditor();
+
+	await fake.fire("agent_settled");
+	await waitFor(() => editor.hasSuggestion());
+
+	assert.equal(editor.hasSuggestion(), true);
+	assert.ok(editor.render(40).join("\n").includes("Commit and push"));
+});
+
 test("no suggestion is generated when the editor already has text", async () => {
 	writeProjectModel("openai/gpt-5-mini");
 	let calls = 0;
@@ -236,4 +250,20 @@ test("/ghost-model saves the choice and invalidates the current suggestion", asy
 	assert.equal(saved.model, "anthropic/claude-haiku");
 	assert.equal(editor.hasSuggestion(), false);
 	assert.ok(fake.notices.some((notice) => notice.message.includes("anthropic/claude-haiku")));
+});
+
+test("/ghost-model offers session and disabled options", async () => {
+	const fake = setup();
+	piPromptGhost(fake.pi);
+	await fake.fire("session_start");
+	fake.installEditor();
+
+	const command = fake.commands.get("ghost-model");
+	assert.ok(command);
+	fake.setSelectResult("session");
+	await command.handler("", fake.ctx);
+
+	const saved = JSON.parse(readFileSync(join(agentDir, "pi-prompt-ghost.json"), "utf8"));
+	assert.equal(saved.model, "session");
+	assert.ok(fake.notices.some((notice) => notice.message.includes("active session model")));
 });

@@ -49,13 +49,11 @@ pi install git:github.com/ruanbw/pi-prompt-ghost
 ## 🚦 Quick start
 
 1. Install the extension and restart Pi (or run `/reload`).
-2. Pick a cheap, fast model for suggestions:
+2. By default suggestions use the **active session model** (`"model": "session"`). To use a cheaper, faster model, or to turn suggestions off:
 
    ```text
    /ghost-model
    ```
-
-   Suggestions stay **off** until a model is selected (the default config is `"model": "disabled"`).
 
 3. Finish an agent turn with an empty prompt box. A dim next-prompt suggestion appears after the cursor.
 4. Press `Tab` or `→` to insert it, edit if needed, then press Enter to send.
@@ -64,7 +62,7 @@ pi install git:github.com/ruanbw/pi-prompt-ghost
 
 | Command        | Description                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------- |
-| `/ghost-model` | Pick the suggestion model from scoped models (or available models), or choose `disabled` to turn it off |
+| `/ghost-model` | Pick the suggestion model: `session` (active session model), a scoped/available model, or `disabled` to turn it off |
 
 The choice is stored in the global config file. A project config file can override it.
 
@@ -83,7 +81,7 @@ Configuration is resolved as **defaults ← global ← project**:
 
 | Key     | Default    | Description                                                                                     |
 | ------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| `model` | `disabled` | `provider/model-id` used for suggestions, or `disabled` to turn suggestions off completely       |
+| `model` | `session` | `session` uses the active session model, `provider/model-id` pins a specific model, `disabled` turns suggestions off |
 
 If the configured model cannot be found, the extension falls back to the active session model.
 
@@ -99,7 +97,7 @@ If the configured model cannot be found, the extension falls back to the active 
 
 ## 🛠️ Troubleshooting
 
-- **No suggestion appears** → run `/ghost-model` and make sure the current value is not `disabled`; confirm the chosen model's provider has working credentials.
+- **No suggestion appears** → run `/ghost-model` and make sure the current value is not `disabled`; confirm the chosen (or active session) model's provider has working credentials.
 - **Still nothing** → suggestions only appear in the interactive TUI, only when the editor is empty, and only after a normal final answer (errors and aborts are skipped).
 - **Suggestion is wrong or in the wrong language** → try a different suggestion model with `/ghost-model`; only the final assistant message is sent, so the model cannot see earlier turns.
 - **`Tab` does not accept** → the file/command autocomplete menu may be open; close it first.

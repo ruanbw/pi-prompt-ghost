@@ -49,13 +49,11 @@ pi install git:github.com/ruanbw/pi-prompt-ghost
 ## 🚦 快速开始
 
 1. 安装扩展后重启 Pi（或运行 `/reload`）。
-2. 选择一个便宜、响应快的建议模型：
+2. 默认使用**当前主会话模型**生成建议（`"model": "session"`）。如需换成更便宜、更快的模型，或关闭建议功能：
 
    ```text
    /ghost-model
    ```
-
-   在选定模型之前建议功能保持**关闭**（默认配置为 `"model": "disabled"`）。
 
 3. 完成一轮 agent 任务并保持输入框为空，光标后会显示灰色的下一句建议。
 4. 按 `Tab` 或 `→` 插入建议，需要的话继续编辑，然后按 Enter 发送。
@@ -64,7 +62,7 @@ pi install git:github.com/ruanbw/pi-prompt-ghost
 
 | 命令           | 说明                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------ |
-| `/ghost-model` | 从 scoped models（或可用模型）中选择建议模型，或选择 `disabled` 关闭建议功能          |
+| `/ghost-model` | 选择建议模型：`session`（当前主会话模型）、scoped/可用模型，或 `disabled` 关闭建议功能 |
 
 选择会写入全局配置文件；项目配置文件可以覆盖它。
 
@@ -83,7 +81,7 @@ pi install git:github.com/ruanbw/pi-prompt-ghost
 
 | 键      | 默认值     | 说明                                                                                     |
 | ------- | ---------- | ---------------------------------------------------------------------------------------- |
-| `model` | `disabled` | 用于生成建议的 `provider/model-id`，设为 `disabled` 则完全关闭建议功能                   |
+| `model` | `session` | `session` 使用当前主会话模型，`provider/model-id` 指定固定模型，`disabled` 完全关闭建议功能 |
 
 如果配置的模型找不到，会回退到当前会话模型。
 
@@ -99,7 +97,7 @@ pi install git:github.com/ruanbw/pi-prompt-ghost
 
 ## 🛠️ 故障排查
 
-- **没有出现建议** → 运行 `/ghost-model` 确认当前值不是 `disabled`，并确认所选模型的 provider 已有可用凭据。
+- **没有出现建议** → 运行 `/ghost-model` 确认当前值不是 `disabled`，并确认所选模型（或当前主会话模型）的 provider 已有可用凭据。
 - **仍然没有** → 建议只在交互式 TUI、输入框为空、且最后一条 assistant 消息正常结束时出现（出错或被中止的轮次会跳过）。
 - **建议内容不对或语言不对** → 用 `/ghost-model` 换一个建议模型；请求只包含最后一条 assistant 消息，模型看不到更早的对话。
 - **按 `Tab` 没有采纳** → 文件/命令自动补全菜单可能处于打开状态，先关闭它。

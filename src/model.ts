@@ -12,10 +12,13 @@ export interface ModelLookup {
 	model: Model<Api> | undefined;
 }
 
-/** Parse `provider/model-id`; returns null for `disabled` or malformed values. */
+export const SESSION_MODEL = "session";
+export const DISABLED_MODEL = "disabled";
+
+/** Parse `provider/model-id`; returns null for `session`, `disabled` or malformed values. */
 export function parseModelRef(value: string): ModelRef | null {
 	const trimmed = value.trim();
-	if (!trimmed || trimmed === "disabled") return null;
+	if (!trimmed || trimmed === DISABLED_MODEL || trimmed === SESSION_MODEL) return null;
 	const slash = trimmed.indexOf("/");
 	if (slash <= 0 || slash === trimmed.length - 1) return null;
 	return {
@@ -25,8 +28,8 @@ export function parseModelRef(value: string): ModelRef | null {
 }
 
 /**
- * Resolve the configured suggestion model. A missing or malformed reference
- * falls back to the active session model so suggestions still work.
+ * Resolve the configured suggestion model. `session`, a missing/malformed
+ * reference, or an unknown model falls back to the active session model.
  */
 export function resolveSuggestionModel(
 	ctx: ModelLookup,
